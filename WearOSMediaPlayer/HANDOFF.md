@@ -1,4 +1,69 @@
+# UPDATED PRODUCT DIRECTION — 2026-12-27 (supersedes earlier scope below)
+
+## Definitive goal
+
+Replace the current SimpMusic-derived player with a minimal, standalone Wear OS **local podcast/audio player** for episodes already downloaded by the user's separate Podcast Manager.
+
+The uploaded WearMedia APK is the functional reference and a possible implementation base. Use it to reproduce the relevant player experience or, if technically and legally feasible, use its implementation as a base. The APK is not source code; do not assume its internals are reusable or copy proprietary code/assets. Inspect its behavior and architecture, then choose the cleanest maintainable implementation. If its app architecture cannot be extracted/reused cleanly, implement an original focused player (Media3 is a candidate) rather than carrying the current SimpMusic platform forward.
+
+### Keep — required product scope
+- Local audio playback from podcast files already on the watch.
+- A reliable playback queue and core transport controls.
+- Artwork / thumbnail display for episodes, using embedded metadata and/or sidecar artwork where available.
+- Watch-native haptic feedback and gesture interactions for playback control.
+- Watch storage visibility and basic local file management.
+- Basic local playlist management.
+- Playback position persistence and sensible resume behavior for long podcast episodes.
+- Modular boundaries that make eventual bundling/integration with Podcast Manager straightforward.
+
+### Explicitly out of scope — do not implement or preserve
+- YouTube / YouTube Music integration, API keys, scraper, auth, online metadata and streaming.
+- Phone-to-watch file transfer.
+- RSS subscription management, podcast discovery, or episode downloading. Podcast Manager owns acquisition and downloads.
+- Offline music download/synchronization systems.
+- Equalizer and sleep timer.
+- Accounts, login, streaming services, online search/discovery, artist/album browsing, lyrics, recommendations, and unrelated SimpMusic features.
+- The companion app, unless a concrete dependency is discovered that is essential to local watch playback. Do not retain it merely because it exists in the current repo.
+
+### Product responsibility split
+- Podcast Manager: finds/downloads podcasts and organizes the downloaded files.
+- Wear OS player: indexes and plays those files on the watch.
+- Future combined product: share a clean local library/data contract and reusable playback component; avoid hard-coupling the player to Podcast Manager before bundling is actually implemented.
+
+### APK reference
+User-provided archive: `WearMedia+Music+Player+Wear+OS_4.6.228_122800_APKPure.zip`.
+Archive contents include `qubin.de.wearmedia.apk` and APK split/configuration files. Treat this as a behavior/feature reference. The user explicitly selected only:
+- watch music playback and queue — copy relevant implementation/behavior;
+- local music and podcast playback — copy relevant implementation/behavior;
+- watch storage and file management — copy relevant implementation/behavior;
+- playlist management — copy relevant implementation/behavior.
+All other WearMedia functions are explicitly excluded as listed above.
+
+### Revised implementation plan
+1. Inspect the uploaded WearMedia APK's manifest, resources, DEX structure, assets, permissions, and relevant playback/storage/UI behavior. Establish whether it is practical to use as a base; record evidence and limitations.
+2. Inspect the current WearOSMediaPlayer repo and CI state. Do not continue feature work on the old SimpMusic architecture by default.
+3. Make a minimal architecture decision:
+   - Prefer reusing a clean, license-compatible WearMedia implementation if its source and license can be obtained and are suitable.
+   - Otherwise replace the current app's UI/domain/service stack with a small local-only Media3-based implementation.
+4. Define the local library contract: supported audio formats, MediaStore/folder indexing, metadata/artwork resolution, stable file identity, playlist persistence, queue, and playback-position persistence.
+5. Implement the watch player shell and core local playback, then artwork, queue, haptics/gestures, storage/file management, and playlists.
+6. Remove SimpMusic/YouTube dependencies, services, DI, auth, network permissions, modules and companion build targets once no longer referenced. Do not merely hide their UI or leave unused YouTube runtime dependencies.
+7. Add focused unit tests and CI build/lint checks. Verify APK dependency contents to confirm YouTube/scraper/J2V8 are absent.
+8. Deliver a watch debug APK and concise install/test instructions; validate on the user's Pixel Watch.
+
+### Working rules
+- Commit directly to `main` by default.
+- Do not ask the user to re-confirm the above scope.
+- Do not add phone transfer, RSS/download management, offline sync, equalizer, sleep timer, or online services as “nice-to-haves”.
+- Avoid lengthy progress narration. Continue with the next concrete implementation step and report verified changes, tests, and blockers.
+- Do not claim the APK is reusable until source/license/technical feasibility is established.
+- Preserve appropriate licenses and attributions for any reused implementation.
+
+---
+
 # WearOSMediaPlayer — Project Handoff
+
+> Historical handoff material follows. Where it conflicts with the updated product direction above, the updated direction is authoritative.
 
 ## Project identity
 - Source repo: https://github.com/superchilpil/WearOSMediaPlayer
