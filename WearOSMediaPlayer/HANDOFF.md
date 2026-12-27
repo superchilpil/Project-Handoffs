@@ -62,14 +62,17 @@ All other WearMedia functions are explicitly excluded as listed above.
 
 ## Implementation progress — 2026-12-27
 
-Current source repository HEAD: `dcceaaa5409ec8d6c0c90975b3b36ca9419739f3`.
+Current source repository HEAD: `ea2b0d1eb75df0c7512ba25d51ab478078a33e72`.
 
-The current build is a clean Wear-only app:
-- `settings.gradle.kts` includes only `:wearApp`; the old SimpMusic modules are no longer part of the Gradle build.
-- `wearApp/build.gradle.kts` uses Compose/Wear UI, Media3, Coil, Guava futures, DocumentFile and core Android support. Legacy source trees are excluded from main/debug/release source sets.
+The current repository is now pruned to a clean Wear-only player:
+- `settings.gradle.kts` includes only `:wearApp`.
+- Removed the old SimpMusic phone app, companion app, core/data/domain/service/media modules, MediaServiceCore submodule, old docs/assets/tests and legacy build/release scripts from the current tree.
+- Removed `release-signing.json` from the tracked tree and added it to `.gitignore`. The old Git history is not rewritten; if that file ever contained real credentials, rotate them and decide separately whether history cleanup is required.
+- README now documents the focused local player, Podcast Manager folder/sidecar contract, and build/install steps.
+- Version catalog reset to 0.1.0 / versionCode 1.
 - App ID is `com.superchilpil.podcastplayer`; app label is `Podcasts`.
-- Manifest contains only watch/audio-read/media-playback permissions and the new activity + MediaSessionService. YouTube, network, Data Layer and companion components are not declared.
-- CI builds only the watch APK; companion packaging and submodule checkout were removed.
+- Manifest contains only watch/audio-read/media-playback permissions and the new activity + MediaSessionService. No YouTube, network, Data Layer or companion components are declared.
+- CI builds only the watch APK; companion packaging and submodule checkout are removed.
 
 New source files:
 - `wearApp/src/player/java/com/superchilpil/podcastplayer/MainActivity.kt`: local library UI, playback controls, queue view, playlists, swipe-to-skip with haptic feedback, artwork display, sidecar folder selection and consent-based file deletion.
@@ -78,8 +81,8 @@ New source files:
 - `wearApp/src/player/java/com/superchilpil/podcastplayer/PlaylistStore.kt`: persistent local playlist create/add/remove/delete storage.
 
 CI verification:
-- Run #102: https://github.com/superchilpil/WearOSMediaPlayer/actions/runs/52149421286
-- Commit: `dcceaaa5409ec8d6c0c90975b3b36ca9419739f3`
+- Run #103: https://github.com/superchilpil/WearOSMediaPlayer/actions/runs/52150175144
+- Commit: `ea2b0d1eb75df0c7512ba25d51ab478078a33e72`
 - Unit tests: passed.
 - Lint: passed.
 - Debug APK assembly: passed.
@@ -97,7 +100,7 @@ Next implementation steps:
 1. Validate the sidecar JSON matching and hidden thumbnail folder access against real Podcast Manager files on the Pixel Watch; metadata field handling is intentionally tolerant because the full manager schema has not yet been validated against a real transferred sample.
 2. Refine round-screen UI, rotary input, gesture/haptic mappings and queue management.
 3. Add focused tests for metadata matching, playlist persistence, playback-state restoration and library filtering.
-4. Inspect final APK permissions/dependencies to confirm no network/YouTube components are packaged; remove unused legacy source/submodule trees from the repository once the new build path is stable.
+4. Inspect final APK permissions/dependencies to confirm no network/YouTube components are packaged.
 5. Install the debug artifact on the user's Pixel Watch and validate playback, resume, artwork, gestures, deletion consent and playlist behavior with files synced by Podcast Manager.
 
 
