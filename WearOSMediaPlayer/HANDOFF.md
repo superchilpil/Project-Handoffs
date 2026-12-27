@@ -62,24 +62,24 @@ All other WearMedia functions are explicitly excluded as listed above.
 
 ## Implementation progress — 2026-12-27
 
-Current source repository HEAD: `d892ebb15cdd3824772c2021b78551ea0dd506ab`.
+Current source repository HEAD: `dcceaaa5409ec8d6c0c90975b3b36ca9419739f3`.
 
-The current build has been replaced with a new minimal Wear-only application module. This is an architectural cutover, not a UI hide:
-- `settings.gradle.kts` now includes only `:wearApp`; old SimpMusic modules are no longer part of the Gradle build.
-- `wearApp/build.gradle.kts` uses only Compose/Wear UI, Media3, Coil, Guava futures, and core Android support. Legacy source trees are excluded from main/debug/release source sets.
-- App ID is now `com.superchilpil.podcastplayer`; app label is `Podcasts`.
-- Manifest now declares only watch/audio-read/media-playback permissions and the new activity + MediaSessionService. YouTube, network, Data Layer and companion components are not declared.
-- CI now builds only the watch APK; companion packaging and submodule checkout were removed.
+The current build is a clean Wear-only app:
+- `settings.gradle.kts` includes only `:wearApp`; the old SimpMusic modules are no longer part of the Gradle build.
+- `wearApp/build.gradle.kts` uses Compose/Wear UI, Media3, Coil, Guava futures, DocumentFile and core Android support. Legacy source trees are excluded from main/debug/release source sets.
+- App ID is `com.superchilpil.podcastplayer`; app label is `Podcasts`.
+- Manifest contains only watch/audio-read/media-playback permissions and the new activity + MediaSessionService. YouTube, network, Data Layer and companion components are not declared.
+- CI builds only the watch APK; companion packaging and submodule checkout were removed.
 
 New source files:
-- `wearApp/src/player/java/com/superchilpil/podcastplayer/MainActivity.kt`: local library UI, playback controls, queue view, playlists, swipe-to-skip with haptic feedback, artwork display.
-- `wearApp/src/player/java/com/superchilpil/podcastplayer/PlaybackService.kt`: Media3 ExoPlayer + MediaSessionService; persists the queue and current position for resume after process restarts.
-- `wearApp/src/player/java/com/superchilpil/podcastplayer/LocalAudioRepository.kt`: MediaStore scan of `Music/Podcasts/`, including playlist subfolders and embedded album artwork.
+- `wearApp/src/player/java/com/superchilpil/podcastplayer/MainActivity.kt`: local library UI, playback controls, queue view, playlists, swipe-to-skip with haptic feedback, artwork display, sidecar folder selection and consent-based file deletion.
+- `wearApp/src/player/java/com/superchilpil/podcastplayer/PlaybackService.kt`: Media3 ExoPlayer + MediaSessionService; persists queue and current position for resume after process restarts.
+- `wearApp/src/player/java/com/superchilpil/podcastplayer/LocalAudioRepository.kt`: MediaStore scan of `Music/Podcasts/`, including playlist subfolders and embedded album artwork; optional SAF access to `.wearosmediaplayer/episodes/` and `.wearosmediaplayer/thumbnails/` to merge Podcast Manager title/channel/playlist metadata and thumbnail art.
 - `wearApp/src/player/java/com/superchilpil/podcastplayer/PlaylistStore.kt`: persistent local playlist create/add/remove/delete storage.
 
 CI verification:
-- Run #101: https://github.com/superchilpil/WearOSMediaPlayer/actions/runs/52148753931
-- Commit: `d892ebb15cdd3824772c2021b78551ea0dd506ab`
+- Run #102: https://github.com/superchilpil/WearOSMediaPlayer/actions/runs/52149421286
+- Commit: `dcceaaa5409ec8d6c0c90975b3b36ca9419739f3`
 - Unit tests: passed.
 - Lint: passed.
 - Debug APK assembly: passed.
@@ -94,12 +94,11 @@ WearMedia APK inspection:
 - Its broader phone transfer, RSS/podcast download, radio, online services, equalizer, sleep timer and other features remain explicitly excluded.
 
 Next implementation steps:
-1. Integrate Podcast Manager's existing sidecars from `Music/Podcasts/.wearosmediaplayer/episodes/` and `thumbnails/` so episode title/channel/playlist metadata and thumbnail artwork appear even when the MP3 lacks embedded tags. Use a persisted SAF folder grant if needed to read hidden sidecar files.
-2. Add safe local file deletion with Android's MediaStore user-consent request, plus real watch total/free storage reporting.
-3. Refine round-screen UI, rotary input, gesture/haptic mappings and queue management.
-4. Add tests for metadata matching, playlist persistence, playback-state restoration and library filtering.
-5. Inspect final APK permissions/dependencies to confirm no network/YouTube components are packaged; remove unused legacy source/submodule trees from the repository once the new build path is stable.
-6. Install the debug artifact on the user's Pixel Watch and validate playback, resume, artwork, gestures and playlist behavior with files synced by Podcast Manager.
+1. Validate the sidecar JSON matching and hidden thumbnail folder access against real Podcast Manager files on the Pixel Watch; metadata field handling is intentionally tolerant because the full manager schema has not yet been validated against a real transferred sample.
+2. Refine round-screen UI, rotary input, gesture/haptic mappings and queue management.
+3. Add focused tests for metadata matching, playlist persistence, playback-state restoration and library filtering.
+4. Inspect final APK permissions/dependencies to confirm no network/YouTube components are packaged; remove unused legacy source/submodule trees from the repository once the new build path is stable.
+5. Install the debug artifact on the user's Pixel Watch and validate playback, resume, artwork, gestures, deletion consent and playlist behavior with files synced by Podcast Manager.
 
 
 ---
