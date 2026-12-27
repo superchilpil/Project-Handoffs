@@ -123,6 +123,7 @@ Do not make the user explain the handoff procedure again.
 - Executable builds should use GitHub Actions/workflows as the primary and expected build/release path; the user does NOT want to rely on their personal PC to build executables.
 - A local build.bat/equivalent is optional developer convenience only, not a mandatory project requirement. Do not add one solely because the project is Windows.
 - Preserve existing working behavior when fixing a specific issue.
+- **CI artifact iteration naming (reusable across projects):** Name each build/test artifact with the project artifact stem plus the monotonically increasing GitHub Actions workflow run number, e.g. `Podcasts-watch-debug-142`, then `Podcasts-watch-debug-143`, etc. Use `${{ github.run_number }}` in workflow artifact names (and in any actual ZIP filename when the workflow creates one). The number identifies that build iteration/commit run; do **not** substitute the Android/application package ID, version name, or full commit SHA. Keep artifact naming consistent between Actions' uploaded artifact and any packaged ZIP. Verify the actual run number before stating the next expected artifact name.
 - Update user-facing release notes when significant user-visible changes are made.
 - Keep release notes concise and user-focused.
 - When a significant project state change occurs, update the corresponding project handoff.
