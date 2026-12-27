@@ -83,7 +83,7 @@ New source files:
 CI verification:
 - Run #103: https://github.com/superchilpil/WearOSMediaPlayer/actions/runs/52150175144
 - Commit: `ea2b0d1eb75df0c7512ba25d51ab478078a33e72`
-- Unit tests: passed.
+- Gradle unit-test task: completed successfully; no dedicated new player behavior tests have been added yet.
 - Lint: passed.
 - Debug APK assembly: passed.
 - Watch ZIP packaging and artifact upload: passed.
