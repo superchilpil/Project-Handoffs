@@ -187,3 +187,15 @@ Release:
 - Whether QuickJS Android permission issue is resolved.
 - Physical-device test coverage and exact feature parity gaps.
 - Whether version automation is desired (not specified).
+
+
+## Release versioning update (2027-01-01)
+The Android Release workflow now supports:
+- Manual dispatch with an optional `version` field. Blank means auto-version: first release is 1.0.0 if no matching version tags exist; subsequent releases increment the latest vMAJOR.MINOR.PATCH tag's PATCH by one.
+- A manually entered semantic version such as 1.2.3 is normalized to tag v1.2.3.
+- Pushes to an existing v* tag continue to build that tag.
+- The workflow computes Android versionCode as MAJOR*1,000,000 + MINOR*1,000 + PATCH and passes versionName/versionCode into Gradle.
+- Gradle app/build.gradle.kts reads appVersionName and appVersionCode project properties, with old defaults retained for non-release builds.
+- For manual runs, a new tag is pushed after a successful signed APK build, then a GitHub Release is published.
+- Workflow commit: c3b31a53a1f0b440003a9dd7b1d411a0c1bacdea; Gradle commit: a6a93c7baf7a89306f854fd0d556c77790386df0; README commit follows.
+- Release signing secrets remain required: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
